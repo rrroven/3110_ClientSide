@@ -437,45 +437,25 @@ console.log("=== CUSTOMER DATA REPORT ===\n\n");
 
 function renderCustomers() {
   container.innerHTML = '';
-
   //keeps track of index for the delete button
   let currentIndex = 0;
 
   //read customers
   for (const customer of customers) {
-    // Variables to hold the marshalled contents
-    const id = customer.customerId;
-    const fullName = `${customer.firstName} ${customer.lastName}`;
-    const email = customer.email;
-    const phone = customer.phone;
-    const address = `${customer.address}, ${customer.city}, ${customer.state} ${customer.zipCode}`;
-    const status = customer.status;
-
-    // Reformat the data for human reading and print it to the console
-    console.log(`Customer ID: ${id}`);
-    console.log(`Name:        ${fullName}`);
-    console.log(`Contact:     ${email} | ${phone}`);
-    console.log(`Address:     ${address}`);
-    console.log(`Status:      ${status}`);
-    console.log("--------------------------------------------------");
-
-
     // --- Project 2 - make div card to be filled in 
     const cardDiv = document.createElement('div');
     cardDiv.className = "customer-card";
 
-    const statusClass = `status-${status.toLowerCase()}`
-
     //new button with onclick event with currentIndex as argument
     cardDiv.innerHTML = `
-      <h3>${fullName} <span>(#${id})</span></h3>
-      <div class="action-buttons">
-        <button class="edit-btn" onclick="openEditModal(${currentIndex})">Edit</button>
-        <button class="delete-btn" onclick="deleteCustomer(${currentIndex})">Delete</button>
+      <h3>${customer.firstName} ${customer.lastName} <span>(#${customer.customerId})</span></h3>
+      <div class="card-actions">
+        <button class="action-btn edit-btn" onclick="openModal(${currentIndex})">Edit</button>
+        <button class="action-btn delete-btn" onclick="deleteCustomer(${currentIndex})">Delete</button>
         </div>
-      <p><strong>Contact:</strong> ${email} | ${phone}</p>
-      <p><strong>Address:</strong> ${address}</p>
-      <span class="status ${statusClass}">${status}</span>
+      <p><strong>Contact:</strong> ${customer.email} | ${customer.phone}</p>
+      <p><strong>Address:</strong> ${customer.address}, ${customer.city}, ${customer.state} ${customer.zipCode}</p>
+      <span class="status status-${customer.status.toLowerCase()}">${customer.status}</span>
     `;
 
     container.appendChild(cardDiv);
@@ -489,28 +469,8 @@ function renderCustomers() {
 renderCustomers();
 
 // 3. add customer function **CHANGE THE ID NAMES TO MATCH THE CLASSES IN HTML FILE**
-function addCustomer() {
-  const newCustomer = {
-    customerId: document.getElementById('addId').value,
-    firstName: document.getElementById('addFirstName').value,
-    lastName: document.getElementById('addLastName').value,
-    email: document.getElementById('addEmail').value,
-    phone: document.getElementById('addPhone').value,
-    address: document.getElementById('addAddress').value,
-    city: document.getElementById('addCity').value,
-    state: document.getElementById('addState').value,
-    zipCode: document.getElementById('addZipCode').value,
-    status: document.getElementById('addStatus').value
-  };
+// deleted addCustomer function
 
-  customers.push(newCustomer);
-
-  // Clear inputs
-  document.querySelectorAll('.form-container input').forEach(input => input.value = '');
-
-  renderCustomers()
-  console.log("Customer added! Total array length is now: " + customers.length);
-}
 //Project 4 delete function
 function deleteCustomer(indexToRemove) {
   customers.splice(indexToRemove, 1);
@@ -521,59 +481,67 @@ function deleteCustomer(indexToRemove) {
 // 4. Update or Edit Logic
 // Uses a modal box to bring up an editting screen
 // A. Open the modal and save the data
-function openEditModal(indexToEdit) {
-  currentEditIndex = indexToEdit;
+function openModal(index = null) {
+  currentEditIndex = index;
+  const modalTitle = document.getElementById('modalTitle');
 
+  if (index !== null) {
   //Get the specific customer object to edit from the array
-  const customer = customers[indexToEdit];
-
-  //populate input fields with existing data
-  document.getElementById('editId').value = customer.customerId;
-  document.getElementById('editFirstName').value = customer.firstName;
-  document.getElementById('editLastName').value = customer.lastName;
-  document.getElementById('editEmail').value = customer.email;
-  document.getElementById('editPhone').value = customer.phone;
-  document.getElementById('editAddress').value = customer.address;
-  document.getElementById('editCity').value = customer.city;
-  document.getElementById('editState').value = customer.state;
-  document.getElementById('editZipCode').value = customer.zipCode;
-  document.getElementById('editStatus').value = customer.status;
-
+    const customer = customers[index];
+    //populate input fields with existing data
+    document.getElementById('formId').value = customer.customerId;
+    document.getElementById('formFirstName').value = customer.firstName;
+    document.getElementById('formLastName').value = customer.lastName;
+    document.getElementById('formEmail').value = customer.email;
+    document.getElementById('formPhone').value = customer.phone;
+    document.getElementById('formAddress').value = customer.address;
+    document.getElementById('formCity').value = customer.city;
+    document.getElementById('formState').value = customer.state;
+    document.getElementById('formZipCode').value = customer.zipCode;
+    document.getElementById('formStatus').value = customer.status;
+  } else {
+    modalTitle.innertext = 'Add New Customer';
+    document.querySelectorAll('#customerModal input').forEach(input => input.value = '');
+    document.getElementById('formStatus').value = 'Active'; //Default
+  }
   //Show the modal box by changing its display style from none to flex
-  document.getElementById('editModal').style.display = 'flex';
+  document.getElementById('customerModal').style.display = 'flex';
 }
 
 //B. Save Changes to Array
-function saveEdit() {
-  if (currentEditIndex === null) return;
-
-  const updatedCustomer = {
-    customerId: document.getElementById('editId').value,
-    firstName: document.getElementById('editFirstName').value,
-    lastName: document.getElementById('editLastName').value,
-    email: document.getElementById('editEmail').value,
-    phone: document.getElementById('editPhone').value,
-    address: document.getElementById('editAddress').value,
-    city: document.getElementById('editCity').value,
-    state: document.getElementById('editState').value,
-    zipCode: document.getElementById('editZipCode').value,
-    status: document.getElementById('editStatus').value
+function saveCustomer() {
+  //Construct object from form fields
+  const formData = {
+    customerId: document.getElementById('formId').value,
+    firstName: document.getElementById('formFirstName').value,
+    lastName: document.getElementById('formLastName').value,
+    email: document.getElementById('formEmail').value,
+    phone: document.getElementById('formPhone').value,
+    address: document.getElementById('formAddress').value,
+    city: document.getElementById('formCity').value,
+    state: document.getElementById('formState').value,
+    zipCode: document.getElementById('formZipCode').value,
+    status: document.getElementById('formStatus').value
   };
 
-  // Replace the old object in the array with the new updated object
-  customers[currentEditIndex] = updatedCustomer;
-
+  if (currentEditIndex !== null) {
+    // Replace the old object in the array with the new updated object
+    customers[currentEditIndex] = formData;
+  }
+  else {
+    customers.push(formData);
+  }
   // Close the modal
   closeModal();
 
   //re-render the ui to show the updated data
   renderCustomers();
 
-  console.log("Customer updated at index " + currentEditIndex);
+  console.log("Customer updated");
 }
 
 // C. Close Modal without saving
 function closeModal() {
-  document.getElementById('editModal').style.display = 'none'
+  document.getElementById('customerModal').style.display = 'none'
   currentEditIndex = null;
 }
