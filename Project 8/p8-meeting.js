@@ -35,6 +35,8 @@ function renderMeeting() {
       
       <!-- Button to remove this specific person, passing their current index -->
       <button class="btn-remove" onclick="removeFromMeeting(${currentIndex})">Remove</button>
+      <br>
+      <button class="btn-remove" onclick="openDetailsModal(${currentIndex})">Details</button>
     `;
 
     container.appendChild(cardDiv);
@@ -55,6 +57,19 @@ function removeFromMeeting(indexToRemove) {
 
   // 4. Re-render the UI
   renderMeeting();
+}
+
+function openDetailsModal(index) {
+  const customers = loadMeetingData()
+  const customer = customers[index];
+  document.getElementById("customerEmail").innerText = customer.email;
+  document.getElementById("customerPhone").innerText = customer.phone;
+  document.getElementById("customerModal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("customerModal").style.display = "none";
+    renderMeeting();
 }
 
 // Initialize the page on load
